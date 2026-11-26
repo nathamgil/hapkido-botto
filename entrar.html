@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Hapkido Botto</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<link rel="icon" href="fotos/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=20261126170337">
+<link rel="stylesheet" href="assets/app.css?v=20261126170337">
+</head>
+<body class="entrar">
+
+<aside class="entrar-lado">
+  <a class="entrar-voltar" href="index.html">← Voltar ao site</a>
+  <p class="entrar-kr kr" aria-hidden="true">합기도</p>
+  <div>
+    <img src="fotos/logo.png" alt="" width="84" height="84">
+    <h1>Hapkido Botto</h1>
+    <p>Área do aluno, do professor e do mestre.</p>
+  </div>
+  <div class="faixas-cores" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</aside>
+
+<main class="entrar-main">
+  <div class="entrar-caixa">
+    <div class="entrar-abas" role="tablist">
+      <button role="tab" aria-selected="true" data-aba="entrar">Entrar</button>
+      <button role="tab" aria-selected="false" data-aba="primeiro">Primeiro acesso</button>
+    </div>
+
+    <form id="f-entrar" class="entrar-form">
+      <h2>Bem-vindo de volta</h2>
+      <div class="campo"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-tinta btn-cheio" type="submit">Entrar</button>
+      <p class="erro" id="e-erro" role="alert"></p>
+    </form>
+
+    <form id="f-primeiro" class="entrar-form" hidden>
+      <h2>Primeiro acesso</h2>
+      <p class="ajuda">Use o e-mail que você deu na academia. Se ele ainda não foi cadastrado, peça ao seu professor.</p>
+      <div class="campo"><label for="p-email">E-mail</label><input id="p-email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="p-senha">Crie uma senha (mínimo 8 caracteres)</label><input id="p-senha" type="password" minlength="8" autocomplete="new-password" required></div>
+      <button class="btn btn-tinta btn-cheio" type="submit">Criar minha senha</button>
+      <p class="erro" id="p-erro" role="alert"></p>
+    </form>
+
+    <section class="demo-acessos" id="demo-acessos" hidden>
+      <p class="mono">Demonstração · entre com um clique</p>
+      <div class="demo-grade">
+        <button data-email="mestre@hapkidobotto.demo"><b>Mestre</b><small>vê e gerencia tudo</small></button>
+        <button data-email="professor@hapkidobotto.demo"><b>Professor</b><small>chamada e avaliação</small></button>
+        <button data-email="aluno@hapkidobotto.demo"><b>Aluno</b><small>carteirinha e jornada</small></button>
+        <button data-email="responsavel@hapkidobotto.demo"><b>Responsável</b><small>pai ou mãe de 2 alunos</small></button>
+      </div>
+      <p class="ajuda">Na demonstração a senha de todos é <b>demo</b>. Os dados ficam só neste navegador.</p>
+    </section>
+  </div>
+</main>
+
+<script src="assets/config.js?v=20261126170337"></script>
+<script src="assets/demo.js?v=20261126170337"></script>
+<script src="assets/dados.js?v=20261126170337"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var volta = new URLSearchParams(location.search).get('volta') || 'app.html';
+  if (!/^app\.html/.test(volta)) volta = 'app.html';
+  BD.eu().then(function (p) { if (p) location.replace(volta); });
+
+  document.querySelectorAll('[data-aba]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-aba]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      $('#f-entrar').hidden = b.dataset.aba !== 'entrar'; $('#f-primeiro').hidden = b.dataset.aba !== 'primeiro';
+    };
+  });
+
+  function entrar(email, senha) {
+    $('#e-erro').textContent = '';
+    return BD.entrar(email, senha).then(function () { location.href = volta; })
+      .catch(function (e) { $('#e-erro').textContent = e.message; });
+  }
+  $('#f-entrar').onsubmit = function (e) { e.preventDefault(); entrar($('#e-email').value, $('#e-senha').value); };
+  $('#f-primeiro').onsubmit = function (e) {
+    e.preventDefault(); $('#p-erro').textContent = '';
+    BD.primeiroAcesso($('#p-email').value, $('#p-senha').value)
+      .then(function () { return BD.entrar($('#p-email').value, $('#p-senha').value); })
+      .then(function () { location.href = volta; })
+      .catch(function (err) { $('#p-erro').textContent = err.message; });
+  };
+
+  if (BD.demo) {
+    $('#demo-acessos').hidden = false;
+    $('#demo-acessos').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-email]'); if (!b) return;
+      $('#e-email').value = b.dataset.email; $('#e-senha').value = 'demo'; entrar(b.dataset.email, 'demo');
+    });
+  }
+})();
+</script>
+</body>
+</html>

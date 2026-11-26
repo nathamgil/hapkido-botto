@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graduados · Hapkido Botto</title>
+<meta name="description" content="Galeria de honra dos faixas pretas e mural de graduados da Hapkido Botto, na Federação, em Salvador.">
+<meta property="og:image" content="fotos/og.jpg">
+<meta name="theme-color" content="#F4EFE4">
+<link rel="icon" href="fotos/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=20261126170337">
+<link rel="stylesheet" href="assets/site.css?v=20261126170337">
+</head>
+<body class="papel-textura">
+
+<header class="topo" id="topo">
+  <a class="marca" href="index.html" aria-label="Hapkido Botto, início">
+    <img src="fotos/logo.png" alt="" width="46" height="46">
+    <span><b>Hapkido Botto</b><small>합기도 · desde 2014</small></span>
+  </a>
+  <nav class="menu" id="menu" aria-label="Seções">
+    <a href="index.html">Início</a>
+    <a href="#pretas">Galeria de honra</a>
+    <a href="#mural">Mural por faixa</a>
+    <a href="index.html#primeira-aula">Primeira aula</a>
+    <a class="menu-area" href="entrar.html">Área do aluno</a>
+  </nav>
+  <div class="topo-acoes">
+    <a class="btn btn-linha btn-peq topo-area" href="entrar.html">Área do aluno</a>
+    <a class="btn btn-carimbo btn-peq" href="index.html#primeira-aula">Aula experimental</a>
+  </div>
+  <button class="menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+</header>
+
+<main>
+  <section class="pagina-topo largura">
+    <p class="mono kicker">Graduados</p>
+    <h1>Cada faixa foi <em>conquistada</em>.</h1>
+    <p class="lead">Da cinza à preta, este é o mural da Hapkido Botto. Ele se atualiza sozinho a cada dia de exame.</p>
+  </section>
+  <div class="faixas-cores" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <section class="secao secao-tinta" id="pretas">
+    <div class="largura">
+      <div class="cabeca">
+        <div>
+          <p class="mono kicker kicker-ouro">Galeria de honra</p>
+          <h2 class="titulo-claro">Faixas pretas</h2>
+        </div>
+        <p class="cabeca-sub claro" id="contagem-preta"></p>
+      </div>
+      <div class="hall" id="hall-todos"><p class="carregando">Carregando…</p></div>
+    </div>
+  </section>
+
+  <section class="secao" id="mural">
+    <div class="largura">
+      <div class="cabeca">
+        <div>
+          <p class="mono kicker">Mural</p>
+          <h2>Por faixa</h2>
+        </div>
+        <div class="busca"><input id="busca" type="search" placeholder="Procurar pelo nome…" aria-label="Procurar aluno pelo nome"></div>
+      </div>
+      <div class="abas" id="abas" role="tablist" aria-label="Filtrar por faixa"></div>
+      <div id="mural-lista"><p class="carregando">Carregando…</p></div>
+      <p class="miudo-escuro">Aluno menor de idade aparece só com as iniciais, a não ser que o responsável autorize a foto.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="largura rodape-grade">
+    <div class="rodape-marca">
+      <img src="fotos/logo.png" alt="Logo Hapkido Botto" width="72" height="72">
+      <p><b>Hapkido Botto</b><br>Arte marcial, disciplina e superação.<br>Federação · Salvador, BA · desde 2014</p>
+    </div>
+    <nav class="rodape-links" aria-label="Rodapé">
+      <a href="index.html">Início</a>
+      <a href="index.html#horarios">Horários</a>
+      <a href="index.html#primeira-aula">Aula experimental</a>
+      <a href="entrar.html">Área do aluno</a>
+    </nav>
+    <p class="rodape-kr kr" aria-hidden="true">합기도</p>
+  </div>
+</footer>
+
+<div class="ficha" id="ficha" hidden role="dialog" aria-modal="true"></div>
+
+<script src="assets/config.js?v=20261126170337"></script>
+<script src="assets/demo.js?v=20261126170337"></script>
+<script src="assets/dados.js?v=20261126170337"></script>
+<script src="assets/site.js?v=20261126170337"></script>
+</body>
+</html>

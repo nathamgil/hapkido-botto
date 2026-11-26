@@ -2,15 +2,17 @@
    Hapkido Botto — camada de dados
    Mesma interface nos dois modos:
      - demonstração: localStorage (dados só neste navegador)
-     - no ar: Supabase (tabelas do db/schema.sql + bucket "fotos")
-   Site e painel só falam com window.BD, nunca direto com o banco.
+     - no ar: Supabase (db/schema.sql). A segurança de quem vê o quê
+       fica nas regras RLS do banco; aqui só chamamos.
+   Site e área logada falam só com window.BD.
    ===================================================================== */
 
 window.BD = (function () {
   var T = window.HB, demo = T.modoDemo;
-  var SEED = 'v1';
+  var SEED = 'v2-' + new Date().toISOString().slice(0, 10).slice(0, 7); // renova a demo todo mês
 
-  /* ---------- utilidades comuns ---------- */
+  /* ---------- utilidades ---------- */
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var U = {
     esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     digitos: function (s) { return String(s || '').replace(/\D/g, ''); },
@@ -18,29 +20,38 @@ window.BD = (function () {
       var d = U.digitos(fone); if (d && d.length <= 11) d = '55' + d;
       return 'https://wa.me/' + d + (texto ? '?text=' + encodeURIComponent(texto) : '');
     },
-    hoje: function (d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
-    mesAno: function (iso) {
-      if (!iso) return '';
-      var p = iso.split('-'), m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-      return m[+p[1] - 1] + '/' + p[0];
-    },
-    BRANCA: { id: 'branca', nome: 'Branca', cor: '#F4F1EA', texto: '#17171A' },
-    faixa: function (id) { return id === 'branca' ? U.BRANCA : (T.faixas.find(function (f) { return f.id === id; }) || T.faixas[0]); },
-    proxima: function (id) {
-      if (id === 'branca') return T.faixas[0].id;
-      var i = T.faixas.findIndex(function (f) { return f.id === id; });
-      return i >= 0 && i < T.faixas.length - 1 ? T.faixas[i + 1].id : null;
-    },
+    iso: function (d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+    data: function (iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; },
+    dataLonga: function (iso) { if (!iso) return ''; var p = iso.slice(0, 10).split('-'); return (+p[2]) + ' de ' + MESES[+p[1] - 1] + ' de ' + p[0]; },
+    mesAno: function (iso) { if (!iso) return ''; var p = iso.split('-'); return MESES[+p[1] - 1].slice(0, 3) + '/' + p[0]; },
+    MESES: MESES,
+    faixa: function (id) { return T.faixas.find(function (f) { return f.id === id; }) || T.faixas[0]; },
+    idxFaixa: function (id) { return T.faixas.findIndex(function (f) { return f.id === id; }); },
+    proxima: function (id) { var i = U.idxFaixa(id); return i >= 0 && i < T.faixas.length - 1 ? T.faixas[i + 1].id : null; },
     iniciais: function (nome) {
       var p = String(nome || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
       return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
     },
-    // "1º Dan" para faixa preta; "2 graus" nas coloridas; vazio se 0.
     grau: function (a) {
       if (a.faixa === 'preta') return (a.grau || 1) + 'º Dan';
       return a.grau ? a.grau + (a.grau > 1 ? ' graus' : ' grau') : '';
     },
-    /* Reduz a foto no navegador antes de guardar (JPEG ~900px). */
+    idade: function (nasc) {
+      if (!nasc) return null; var n = new Date(nasc), h = new Date();
+      var i = h.getFullYear() - n.getFullYear(); if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) i--; return i;
+    },
+    /* Faixa desenhada em SVG: a cor, o nó e a ponta preta com os graus. */
+    faixaSVG: function (id, grau, w) {
+      var f = U.faixa(id), g = Math.max(0, Math.min(grau || 0, 6)), w2 = w || 120;
+      var ponta = id === 'preta' ? '#B88A2E' : '#141210', borda = f.borda || 'rgba(0,0,0,.25)';
+      var listras = ''; for (var i = 0; i < g; i++) listras += '<rect x="' + (104 - i * 5) + '" y="9" width="2.4" height="14" fill="' + (id === 'preta' ? '#141210' : '#F2E6C4') + '"/>';
+      return '<svg class="faixa-svg" viewBox="0 0 120 32" width="' + w2 + '" height="' + (w2 * 32 / 120) + '" aria-hidden="true">' +
+        '<rect x="1" y="9" width="118" height="14" rx="1.5" fill="' + f.cor + '" stroke="' + borda + '"/>' +
+        '<rect x="90" y="9" width="29" height="14" fill="' + ponta + '"/>' + listras +
+        '<path d="M44 4h14l3 12-3 12H44l-3-12z" fill="' + f.cor + '" stroke="' + borda + '"/>' +
+        '<path d="M47 16 38 31h7l6-10M55 16l9 15h-7l-6-10" fill="' + f.cor + '" stroke="' + borda + '"/>' +
+        '</svg>';
+    },
     reduzir: function (arquivo, lado) {
       lado = lado || 900;
       return new Promise(function (ok, erro) {
@@ -50,7 +61,7 @@ window.BD = (function () {
           var c = document.createElement('canvas'); c.width = Math.round(img.width * e); c.height = Math.round(img.height * e);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           URL.revokeObjectURL(url);
-          c.toBlob(function (b) { b ? ok(b) : erro(new Error('Não consegui ler a foto.')); }, 'image/jpeg', 0.82);
+          c.toBlob(function (b) { b ? ok(b) : erro(new Error('Não consegui ler a foto.')); }, 'image/jpeg', 0.84);
         };
         img.onerror = function () { erro(new Error('Arquivo de imagem inválido.')); };
         img.src = url;
@@ -58,56 +69,87 @@ window.BD = (function () {
     }
   };
 
-  /* ---------- modo demonstração ---------- */
-  var K = function (k) { return 'hb_' + k; };
+  /* Público do site: só alunos publicados, fora da branca, e foto só com autorização. */
+  function paraMural(lista) {
+    return lista.filter(function (a) { return a.publicar && a.ativo !== false && a.faixa !== 'branca'; })
+      .map(function (a) { var c = Object.assign({}, a); if (!c.autorizado) c.foto = ''; delete c.nascimento; delete c.fone; return c; });
+  }
+
+  /* ================= MODO DEMONSTRAÇÃO ================= */
+  var K = function (k) { return 'hb2_' + k; };
   function ler(k, def) { try { var v = localStorage.getItem(K(k)); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
   function gravar(k, v) {
     try { localStorage.setItem(K(k), JSON.stringify(v)); }
-    catch (e) { throw new Error('O navegador ficou sem espaço para fotos no modo demonstração. Ligue o Supabase para guardar de verdade.'); }
+    catch (e) { throw new Error('O navegador ficou sem espaço no modo demonstração. Ligue o Supabase para guardar de verdade.'); }
   }
-  function copia(o) { return JSON.parse(JSON.stringify(o)); }
-  function novoId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
-
+  function sessaoLer() { try { return JSON.parse(sessionStorage.getItem('hb2_sessao') || localStorage.getItem('hb2_sessao') || 'null'); } catch (e) { return null; } }
   function semear() {
     if (ler('seed') === SEED) return;
-    gravar('alunos', copia(T.alunosDemo));
-    gravar('turmas', copia(T.turmasDemo));
-    gravar('galeria', copia(T.galeriaDemo).map(function (g, i) { g.ordem = i; return g; }));
-    gravar('graduacoes', []);
-    gravar('config', { whatsapp: T.whatsapp, whatsappVisivel: T.whatsappVisivel });
+    var D = window.HB_DEMO;
+    Object.keys(D).forEach(function (k) { gravar(k, JSON.parse(JSON.stringify(D[k]))); });
     gravar('seed', SEED);
   }
-  function ok(v) { return Promise.resolve(v); }
+  function novoId(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  var ok = function (v) { return Promise.resolve(v); };
   function tenta(fn) { try { return ok(fn()); } catch (e) { return Promise.reject(e); } }
 
   var Demo = {
-    alunos: function () { semear(); return ok(ler('alunos', [])); },
-    turmas: function () { semear(); return ok(ler('turmas', [])); },
-    galeria: function () { semear(); return ok(ler('galeria', []).sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); })); },
-    config: function () { semear(); return ok(ler('config', {})); },
-    graduacoes: function () { semear(); return ok(ler('graduacoes', [])); },
-
-    entrar: function () { return ok(true); },
-    sessao: function () { return ok(true); },
-    sair: function () { return ok(); },
-
-    salvarAluno: function (a) {
+    listar: function (tab) { semear(); return ok(ler(tab, [])); },
+    salvar: function (tab, o) {
       return tenta(function () {
-        var t = ler('alunos', []);
-        if (!a.id) { a.id = novoId('a'); t.push(a); }
-        else { var i = t.findIndex(function (x) { return x.id === a.id; }); if (i >= 0) t[i] = a; else t.push(a); }
-        gravar('alunos', t); return a;
+        semear(); var t = ler(tab, []);
+        if (!o.id) { o.id = novoId(tab.slice(0, 2)); t.push(o); }
+        else { var i = t.findIndex(function (x) { return x.id === o.id; }); if (i >= 0) t[i] = Object.assign(t[i], o); else t.push(o); }
+        gravar(tab, t); return o;
       });
     },
-    excluirAluno: function (id) { return tenta(function () { gravar('alunos', ler('alunos', []).filter(function (x) { return x.id !== id; })); }); },
-    /* Gradua uma lista de alunos na mesma data e guarda no histórico. */
+    excluir: function (tab, id) { return tenta(function () { gravar(tab, ler(tab, []).filter(function (x) { return x.id !== id; })); }); },
+    config: function () { semear(); return ok(ler('config', {})); },
+    salvarConfig: function (c) { return tenta(function () { gravar('config', c); }); },
+    mural: function () { semear(); return ok(paraMural(ler('alunos', []))); },
+
+    entrar: function (email, senha) {
+      semear();
+      var p = ler('perfis', []).find(function (x) { return x.email.toLowerCase() === String(email).trim().toLowerCase(); });
+      if (!p || senha !== 'demo') return Promise.reject(new Error('E-mail ou senha incorretos. Na demonstração, a senha é "demo".'));
+      localStorage.setItem('hb2_sessao', JSON.stringify(p.id)); return ok(p);
+    },
+    primeiroAcesso: function () { return Promise.reject(new Error('Na demonstração, use um dos acessos prontos.')); },
+    eu: function () { semear(); var id = sessaoLer(); return ok(id ? ler('perfis', []).find(function (p) { return p.id === id; }) || null : null); },
+    sair: function () { localStorage.removeItem('hb2_sessao'); sessionStorage.removeItem('hb2_sessao'); return ok(); },
+
+    pedido: function (p) { p.status = 'novo'; p.data = U.iso(); return Demo.salvar('pedidos', p); },
+    presenca: function (aluno, turma, data, marcar) {
+      return tenta(function () {
+        var t = ler('presencas', []), i = t.findIndex(function (x) { return x.aluno === aluno && x.data === data && x.turma === turma; });
+        if (marcar && i < 0) t.push({ id: novoId('pr'), aluno: aluno, turma: turma, data: data, por: 'chamada' });
+        if (!marcar && i >= 0) t.splice(i, 1);
+        gravar('presencas', t);
+      });
+    },
+    avaliar: function (aluno, tecnica, okk, por) {
+      return tenta(function () {
+        var t = ler('avaliacoes', []), i = t.findIndex(function (x) { return x.aluno === aluno && x.tecnica === tecnica; });
+        if (okk) { if (i < 0) t.push({ id: novoId('av'), aluno: aluno, tecnica: tecnica, ok: true, por: por, data: U.iso() }); }
+        else if (i >= 0) t.splice(i, 1);
+        gravar('avaliacoes', t);
+      });
+    },
+    inscrever: function (evento, aluno, sim) {
+      return tenta(function () {
+        var t = ler('eventos', []), e = t.find(function (x) { return x.id === evento; }); if (!e) return;
+        e.inscritos = (e.inscritos || []).filter(function (x) { return x !== aluno; }); if (sim) e.inscritos.push(aluno);
+        gravar('eventos', t);
+      });
+    },
+    indicar: function (aluno, apto) { return Demo.salvar('alunos', { id: aluno, apto: apto }); },
     graduar: function (lista, data) {
       return tenta(function () {
         var t = ler('alunos', []), h = ler('graduacoes', []);
         lista.forEach(function (g) {
           var a = t.find(function (x) { return x.id === g.id; }); if (!a) return;
-          h.push({ id: novoId('g'), aluno_id: a.id, nome: a.nome, de: a.faixa, de_grau: a.grau || 0, para: g.faixa, grau: g.grau || 0, data: data });
-          a.faixa = g.faixa; a.grau = g.grau || 0; a.desde = data;
+          h.push({ id: novoId('g'), aluno: a.id, nome: a.nome, de: a.faixa, de_grau: a.grau || 0, para: g.faixa, grau: g.grau || 0, data: data });
+          a.faixa = g.faixa; a.grau = g.grau || 0; a.desde = data; a.apto = false;
         });
         gravar('alunos', t); gravar('graduacoes', h);
       });
@@ -117,22 +159,10 @@ window.BD = (function () {
         return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(b); });
       });
     },
-    salvarGaleria: function (g) {
-      return tenta(function () {
-        var t = ler('galeria', []);
-        if (!g.id) { g.id = novoId('g'); g.ordem = t.length; t.push(g); }
-        else { var i = t.findIndex(function (x) { return x.id === g.id; }); if (i >= 0) t[i] = g; }
-        gravar('galeria', t); return g;
-      });
-    },
-    ordenarGaleria: function (ids) { return tenta(function () { var t = ler('galeria', []); t.forEach(function (g) { g.ordem = ids.indexOf(g.id); }); gravar('galeria', t); }); },
-    excluirGaleria: function (id) { return tenta(function () { gravar('galeria', ler('galeria', []).filter(function (x) { return x.id !== id; })); }); },
-    salvarTurmas: function (lista) { return tenta(function () { lista.forEach(function (x) { if (!x.id) x.id = novoId('t'); }); gravar('turmas', lista); }); },
-    salvarConfig: function (c) { return tenta(function () { gravar('config', c); }); },
-    zerarDemo: function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('hb_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); }
+    zerarDemo: function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('hb2_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); }
   };
 
-  /* ---------- modo no ar (Supabase) ---------- */
+  /* ================= MODO NO AR (Supabase) ================= */
   var sb = null;
   function cliente() {
     if (sb) return Promise.resolve(sb);
@@ -146,21 +176,54 @@ window.BD = (function () {
   }
   function q(fn) { return cliente().then(fn).then(function (r) { if (r && r.error) throw new Error(r.error.message); return r ? r.data : null; }); }
   var uuid = /^[0-9a-f-]{36}$/;
-  function semIdLocal(o) { var d = Object.assign({}, o); if (!uuid.test(d.id || '')) delete d.id; delete d.exemplo; return d; }
+  function limpo(o) { var d = Object.assign({}, o); if (!uuid.test(d.id || '')) delete d.id; delete d.exemplo; return d; }
+  var ORDEM = { turmas: 'ordem', alunos: 'nome', galeria: 'ordem', tecnicas: 'ordem', presencas: 'data', graduacoes: 'data', avisos: 'data', eventos: 'data', pedidos: 'data', avaliacoes: 'data', perfis: 'nome', depoimentos: 'ordem' };
+  var perfilCache = null;
 
   var Nuvem = {
-    alunos: function () { return q(function (c) { return c.from('alunos').select('*').order('ordem').order('desde'); }); },
-    turmas: function () { return q(function (c) { return c.from('turmas').select('*').order('ordem'); }); },
-    galeria: function () { return q(function (c) { return c.from('galeria').select('*').order('ordem'); }); },
+    listar: function (tab) { return q(function (c) { return c.from(tab).select('*').order(ORDEM[tab] || 'id').limit(5000); }); },
+    salvar: function (tab, o) { return q(function (c) { return c.from(tab).upsert(limpo(o)).select().single(); }); },
+    excluir: function (tab, id) { return q(function (c) { return c.from(tab).delete().eq('id', id); }); },
     config: function () { return q(function (c) { return c.from('config').select('dados').eq('id', 1).maybeSingle(); }).then(function (r) { return (r && r.dados) || {}; }); },
-    graduacoes: function () { return q(function (c) { return c.from('graduacoes').select('*').order('data', { ascending: false }).limit(300); }); },
+    salvarConfig: function (cfg) { return q(function (c) { return c.from('config').upsert({ id: 1, dados: cfg }); }); },
+    mural: function () { return q(function (c) { return c.from('mural').select('*'); }); },
 
-    entrar: function (email, senha) { return cliente().then(function (c) { return c.auth.signInWithPassword({ email: email, password: senha }); }).then(function (r) { if (r.error) throw new Error('E-mail ou senha incorretos.'); return true; }); },
-    sessao: function () { return cliente().then(function (c) { return c.auth.getSession(); }).then(function (r) { return !!(r.data && r.data.session); }); },
-    sair: function () { return cliente().then(function (c) { return c.auth.signOut(); }); },
+    entrar: function (email, senha) {
+      return cliente().then(function (c) { return c.auth.signInWithPassword({ email: email, password: senha }); })
+        .then(function (r) { if (r.error) throw new Error('E-mail ou senha incorretos.'); perfilCache = null; return Nuvem.eu(); })
+        .then(function (p) { if (!p) throw new Error('Seu e-mail ainda não foi liberado pela academia.'); return p; });
+    },
+    /* Primeiro acesso: o mestre cadastra o e-mail; a pessoa cria a própria senha. */
+    primeiroAcesso: function (email, senha) {
+      return cliente().then(function (c) { return c.auth.signUp({ email: email, password: senha }); })
+        .then(function (r) { if (r.error) throw new Error(r.error.message); return true; });
+    },
+    eu: function () {
+      if (perfilCache) return Promise.resolve(perfilCache);
+      return cliente().then(function (c) {
+        return c.auth.getSession().then(function (s) {
+          if (!s.data || !s.data.session) return null;
+          return c.from('perfis').select('*').eq('user_id', s.data.session.user.id).maybeSingle().then(function (r) { perfilCache = r.data || null; return perfilCache; });
+        });
+      });
+    },
+    sair: function () { perfilCache = null; return cliente().then(function (c) { return c.auth.signOut(); }); },
 
-    salvarAluno: function (a) { return q(function (c) { return c.from('alunos').upsert(semIdLocal(a)).select().single(); }); },
-    excluirAluno: function (id) { return q(function (c) { return c.from('alunos').delete().eq('id', id); }); },
+    pedido: function (p) { return q(function (c) { return c.from('pedidos').insert(limpo(p)); }); },
+    presenca: function (aluno, turma, data, marcar) {
+      return q(function (c) {
+        return marcar ? c.from('presencas').upsert({ aluno: aluno, turma: turma, data: data, por: 'chamada' }, { onConflict: 'aluno,turma,data' })
+          : c.from('presencas').delete().match({ aluno: aluno, turma: turma, data: data });
+      });
+    },
+    avaliar: function (aluno, tecnica, okk) {
+      return q(function (c) {
+        return okk ? c.from('avaliacoes').upsert({ aluno: aluno, tecnica: tecnica, ok: true }, { onConflict: 'aluno,tecnica' })
+          : c.from('avaliacoes').delete().match({ aluno: aluno, tecnica: tecnica });
+      });
+    },
+    inscrever: function (evento, aluno, sim) { return q(function (c) { return c.rpc('inscrever', { p_evento: evento, p_aluno: aluno, p_sim: sim }); }); },
+    indicar: function (aluno, apto) { return q(function (c) { return c.rpc('indicar', { p_aluno: aluno, p_apto: apto }); }); },
     graduar: function (lista, data) { return q(function (c) { return c.rpc('graduar', { p_lista: lista, p_data: data }); }); },
     enviarFoto: function (arquivo) {
       return U.reduzir(arquivo, 1400).then(function (b) {
@@ -173,17 +236,6 @@ window.BD = (function () {
         });
       });
     },
-    salvarGaleria: function (g) { return q(function (c) { return c.from('galeria').upsert(semIdLocal(g)).select().single(); }); },
-    ordenarGaleria: function (ids) { return q(function (c) { return c.from('galeria').upsert(ids.map(function (id, i) { return { id: id, ordem: i }; })); }); },
-    excluirGaleria: function (id) { return q(function (c) { return c.from('galeria').delete().eq('id', id); }); },
-    salvarTurmas: function (lista) {
-      return q(function (c) {
-        return c.from('turmas').delete().gte('ordem', 0).then(function () {
-          return c.from('turmas').insert(lista.map(function (x, i) { return { modalidade: x.modalidade, dia: x.dia, hora: x.hora, turma: x.turma, ordem: i }; }));
-        });
-      });
-    },
-    salvarConfig: function (cfg) { return q(function (c) { return c.from('config').upsert({ id: 1, dados: cfg }); }); },
     zerarDemo: function () {}
   };
 

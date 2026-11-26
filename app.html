@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área do aluno · Hapkido Botto</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4EFE4">
+<link rel="icon" href="fotos/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=20261126170337">
+<link rel="stylesheet" href="assets/app.css?v=20261126170337">
+</head>
+<body class="app">
+
+<div class="faixa-demo" id="faixa-demo" hidden>Modo demonstração: os dados ficam só neste navegador. <a href="#" id="trocar-perfil">Trocar de perfil</a></div>
+
+<header class="app-topo">
+  <a class="marca" href="index.html" title="Ir para o site">
+    <img src="fotos/logo.png" alt="" width="38" height="38">
+    <span><b>Hapkido Botto</b><small id="papel-rotulo"></small></span>
+  </a>
+  <div class="app-eu" id="app-eu"></div>
+  <button class="btn btn-linha btn-peq" id="sair">Sair</button>
+</header>
+
+<div class="app-corpo">
+  <nav class="app-nav" id="app-nav" aria-label="Menu"></nav>
+  <main class="app-tela" id="tela" tabindex="-1"><p class="carregando">Carregando…</p></main>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-caixa">
+    <header><h2 id="modal-titulo"></h2><button class="modal-fechar" aria-label="Fechar">×</button></header>
+    <div class="modal-corpo" id="modal-corpo"></div>
+  </div>
+</div>
+<div class="certificado-capa" id="certificado" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/config.js?v=20261126170337"></script>
+<script src="assets/demo.js?v=20261126170337"></script>
+<script src="assets/dados.js?v=20261126170337"></script>
+<script src="assets/app.js?v=20261126170337"></script>
+<script src="assets/app-aluno.js?v=20261126170337"></script>
+<script src="assets/app-equipe.js?v=20261126170337"></script>
+<script>App.iniciar();</script>
+</body>
+</html>
