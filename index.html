@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261207181954">
-<link rel="stylesheet" href="assets/site.css?v=20261207181954">
+<link rel="stylesheet" href="assets/base.css?v=20261207190437">
+<link rel="stylesheet" href="assets/site.css?v=20261207190437">
 </head>
 <body class="papel-textura">
 
@@ -42,6 +42,43 @@
 
 <main>
 
+<!-- ================= ABERTURA ================= -->
+<section class="abertura" id="abertura" aria-label="Abertura: um chute giratório e o nome da academia">
+  <button class="ab-pular mono" type="button">pular ›</button>
+  <div class="ab-cena">
+    <svg class="ab-palco" viewBox="130 40 340 320" role="img" aria-label="Dois lutadores: um acerta um chute giratório, os dois se cumprimentam">
+      <defs>
+        <filter id="pincel" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+        <linearGradient id="rastro-g" x1="0" x2="1"><stop offset="0" stop-color="#141210" stop-opacity="0"/><stop offset="1" stop-color="#141210" stop-opacity=".55"/></linearGradient>
+      </defs>
+      <path d="M150 346 Q300 338 450 347" stroke="#141210" stroke-width="3" fill="none" opacity=".55" filter="url(#pincel)"/>
+      <text x="300" y="120" text-anchor="middle" class="ab-fundo-kr">道場</text>
+      <path class="ab-rastro" d="M188 262 Q196 120 324 158" stroke="url(#rastro-g)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="260" filter="url(#pincel)"/>
+      <g class="ab-lutadores"></g>
+      <g class="ab-respingo" transform="translate(322 160)" filter="url(#pincel)"><circle r="9" fill="#B3231A"/><circle r="6" fill="#B3231A"/><circle r="4" fill="#B3231A"/><circle r="7" fill="#B3231A"/><circle r="3" fill="#B3231A"/><circle r="5" fill="#B3231A"/><circle r="8" fill="#B3231A"/><circle r="4" fill="#B3231A"/><circle r="3" fill="#B3231A"/><circle r="6" fill="#B3231A"/><circle r="2" fill="#B3231A"/><circle r="5" fill="#B3231A"/></g>
+    </svg>
+  </div>
+  <div class="ab-marca">
+    <span class="ab-kr kr" aria-hidden="true">합기도</span>
+    <p class="ab-nome" aria-label="Hapkido Botto"><span>Hapkido</span><span>Botto</span></p>
+    <span class="selo ab-selo" aria-hidden="true">合氣<br>道</span>
+    <p class="ab-sub mono">Federação · Salvador · desde 2014</p>
+  </div>
+  <div class="ab-pe"><button class="ab-repetir mono" type="button">↻ de novo</button><a class="mono" href="#tipo">entrar no dojang ↓</a></div>
+</section>
+
+<!-- ================= TIPOGRAFIA NA ROLAGEM ================= -->
+<section class="tipo" id="tipo" aria-label="O que move a academia">
+  <p class="sr">Hapkido, 합기도. Harmonia, energia e caminho. Respeito, disciplina e superação. Desde 2014 na Federação, Salvador.</p>
+  <div class="tipo-cab" aria-hidden="true"><span>Hapkido Botto · Salvador</span><span>합기도 · 合氣道</span></div>
+  <div class="tl papel" data-dir="-1" aria-hidden="true">Hapkido <i>·</i> 합기도 <i>·</i>&nbsp;</div>
+  <div class="tl cinabre" data-dir="1" aria-hidden="true">Harmonia <i>·</i> Energia <i>·</i> Caminho <i>·</i>&nbsp;</div>
+  <div class="tl ouro" data-dir="-1" aria-hidden="true">Respeito <i>·</i> Disciplina <i>·</i> Superação <i>·</i>&nbsp;</div>
+  <div class="tl papel fino" data-dir="1" aria-hidden="true">Desde 2014 <i>·</i> Federação <i>·</i> Salvador <i>·</i>&nbsp;</div>
+  <div class="tipo-pe"><span aria-hidden="true">arte marcial coreana · defesa pessoal</span><a href="#hapkido">o que é hapkido ↓</a></div>
+</section>
+
+
 <!-- ================= INÍCIO ================= -->
 <section class="hero" id="inicio">
   <p class="hero-vertical kr" aria-hidden="true">합기도</p>
@@ -59,17 +96,6 @@
     <figcaption class="mono">Fig. 01 · Família Hapkido Botto no dojang</figcaption>
     <span class="selo hero-selo" aria-hidden="true">合氣<br>道</span>
   </figure>
-</section>
-
-<!-- ================= TIPOGRAFIA NA ROLAGEM ================= -->
-<section class="tipo" id="tipo" aria-label="O que move a academia">
-  <p class="sr">Hapkido, 합기도. Harmonia, energia e caminho. Respeito, disciplina e superação. Desde 2014 na Federação, Salvador.</p>
-  <div class="tipo-cab" aria-hidden="true"><span>Hapkido Botto · Salvador</span><span>합기도 · 合氣道</span></div>
-  <div class="tl papel" data-dir="-1" aria-hidden="true">Hapkido <i>·</i> 합기도 <i>·</i>&nbsp;</div>
-  <div class="tl cinabre" data-dir="1" aria-hidden="true">Harmonia <i>·</i> Energia <i>·</i> Caminho <i>·</i>&nbsp;</div>
-  <div class="tl ouro" data-dir="-1" aria-hidden="true">Respeito <i>·</i> Disciplina <i>·</i> Superação <i>·</i>&nbsp;</div>
-  <div class="tl papel fino" data-dir="1" aria-hidden="true">Desde 2014 <i>·</i> Federação <i>·</i> Salvador <i>·</i>&nbsp;</div>
-  <div class="tipo-pe"><span aria-hidden="true">arte marcial coreana · defesa pessoal</span><a href="#hapkido">o que é hapkido ↓</a></div>
 </section>
 
 <div class="faixas-cores" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -374,10 +400,11 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="assets/config.js?v=20261207181954"></script>
-<script src="assets/demo.js?v=20261207181954"></script>
-<script src="assets/dados.js?v=20261207181954"></script>
-<script src="assets/site.js?v=20261207181954"></script>
-<script src="assets/tipo.js?v=20261207181954"></script>
+<script src="assets/config.js?v=20261207190437"></script>
+<script src="assets/demo.js?v=20261207190437"></script>
+<script src="assets/dados.js?v=20261207190437"></script>
+<script src="assets/site.js?v=20261207190437"></script>
+<script src="assets/tipo.js?v=20261207190437"></script>
+<script src="assets/abertura.js?v=20261207190437"></script>
 </body>
 </html>
