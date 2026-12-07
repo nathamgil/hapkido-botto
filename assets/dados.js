@@ -9,7 +9,7 @@
 
 window.BD = (function () {
   var T = window.HB, demo = T.modoDemo;
-  var SEED = 'v2-' + new Date().toISOString().slice(0, 10).slice(0, 7); // renova a demo todo mês
+  var SEED = 'v3b-' + new Date().toISOString().slice(0, 10).slice(0, 7); // renova a demo todo mês
 
   /* ---------- utilidades ---------- */
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -67,6 +67,30 @@ window.BD = (function () {
         img.src = url;
       });
     }
+  };
+
+  /* ---------- loja ---------- */
+  U.reais = function (v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+  U.estoque = function (p) { return Object.keys(p.tamanhos || {}).reduce(function (s, k) { return s + (+p.tamanhos[k] || 0); }, 0); };
+  U.STATUS_VENDA = { novo: 'Aguardando pagamento', pago: 'Pago', separado: 'Separado', entregue: 'Entregue', cancelado: 'Cancelado' };
+  U.ENTREGA = { treino: 'Retirar na academia, no treino', professor: 'Entregar pelo professor da turma', salvador: 'Entrega em Salvador (a combinar)' };
+  // drop: abre pra aluno logado 24h antes, pra todo mundo na hora marcada
+  U.estadoDrop = function (p, aluno) {
+    if (p.status !== 'drop' || !p.drop) return 'aberto';
+    var t = new Date(p.drop) - new Date();
+    if (t <= 0) return 'aberto';
+    return aluno && t <= 864e5 ? 'aberto' : 'fechado';
+  };
+  // Pix copia-e-cola (BR Code estático, padrão EMV do Banco Central)
+  U.pix = function (cfg, valor, txid) {
+    var f = function (id, v) { return id + String(v.length).padStart(2, '0') + v; };
+    var limpa = function (x, n) { return String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, n); };
+    var p = f('00', '01') + f('26', f('00', 'br.gov.bcb.pix') + f('01', cfg.pixChave || '')) + f('52', '0000') + f('53', '986') +
+      f('54', Number(valor).toFixed(2)) + f('58', 'BR') + f('59', limpa(cfg.pixNome || 'HAPKIDO BOTTO', 25)) + f('60', limpa(cfg.pixCidade || 'SALVADOR', 15)) +
+      f('62', f('05', String(txid || '***').replace(/[^A-Za-z0-9]/g, '').slice(0, 25))) + '6304';
+    var crc = 0xFFFF;
+    for (var i = 0; i < p.length; i++) { crc ^= p.charCodeAt(i) << 8; for (var j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF; }
+    return p + crc.toString(16).toUpperCase().padStart(4, '0');
   };
 
   /* Público do site: só alunos publicados, fora da branca, e foto só com autorização. */
@@ -159,6 +183,28 @@ window.BD = (function () {
         return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(b); });
       });
     },
+    /* loja: na demo reserva o estoque no navegador; no ar o banco confere preço, drop e estoque */
+    criarVenda: function (v) {
+      return tenta(function () {
+        var ps = ler('produtos', []), vs = ler('vendas', []);
+        v.itens.forEach(function (i) { var p = ps.find(function (x) { return x.id === i.p; }); if (!p || (p.tamanhos[i.tam] || 0) < i.qt) throw new Error('Só restam ' + (p ? p.tamanhos[i.tam] || 0 : 0) + ' de ' + (p ? p.nome : 'uma peça') + ' ' + i.tam + '.'); });
+        var num = Math.max.apply(null, [1040].concat(vs.map(function (x) { return +String(x.id).split('-')[1] || 0; }))) + 1;
+        v.itens.forEach(function (i) { ps.find(function (x) { return x.id === i.p; }).tamanhos[i.tam] -= i.qt; });
+        var nova = Object.assign({ id: 'HB-' + num, data: new Date().toISOString().slice(0, 16), status: 'novo' }, v);
+        vs.push(nova); gravar('produtos', ps); gravar('vendas', vs); return nova;
+      });
+    },
+    verVenda: function (id) { semear(); return ok(ler('vendas', []).find(function (x) { return x.id.toUpperCase() === String(id).trim().toUpperCase(); }) || null); },
+    avisarPagamento: function (id) { return Demo.salvar('vendas', { id: id, avisouPagamento: true }); },
+    statusVenda: function (id, st) {
+      return tenta(function () {
+        var vs = ler('vendas', []), ps = ler('produtos', []), v = vs.find(function (x) { return x.id === id; }), antes = v.status;
+        var mexe = function (sinal) { v.itens.forEach(function (i) { var p = ps.find(function (x) { return x.id === i.p; }); if (p && p.tamanhos[i.tam] != null) p.tamanhos[i.tam] = Math.max(0, p.tamanhos[i.tam] + sinal * i.qt); }); };
+        if (st === 'cancelado' && antes !== 'cancelado') mexe(1);
+        if (antes === 'cancelado' && st !== 'cancelado') mexe(-1);
+        v.status = st; gravar('vendas', vs); gravar('produtos', ps);
+      });
+    },
     zerarDemo: function () { Object.keys(localStorage).filter(function (k) { return k.indexOf('hb2_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); }
   };
 
@@ -177,7 +223,7 @@ window.BD = (function () {
   function q(fn) { return cliente().then(fn).then(function (r) { if (r && r.error) throw new Error(r.error.message); return r ? r.data : null; }); }
   var uuid = /^[0-9a-f-]{36}$/;
   function limpo(o) { var d = Object.assign({}, o); if (!uuid.test(d.id || '')) delete d.id; delete d.exemplo; return d; }
-  var ORDEM = { turmas: 'ordem', alunos: 'nome', galeria: 'ordem', tecnicas: 'ordem', presencas: 'data', graduacoes: 'data', avisos: 'data', eventos: 'data', pedidos: 'data', avaliacoes: 'data', perfis: 'nome', depoimentos: 'ordem' };
+  var ORDEM = { turmas: 'ordem', alunos: 'nome', galeria: 'ordem', tecnicas: 'ordem', presencas: 'data', graduacoes: 'data', avisos: 'data', eventos: 'data', pedidos: 'data', avaliacoes: 'data', perfis: 'nome', depoimentos: 'ordem', produtos: 'ordem', vendas: 'data' };
   var perfilCache = null;
 
   var Nuvem = {
@@ -236,6 +282,13 @@ window.BD = (function () {
         });
       });
     },
+    criarVenda: function (v) {
+      return q(function (c) { return c.rpc('criar_venda', { p_nome: v.nome, p_fone: v.fone, p_entrega: v.entrega,
+        p_itens: v.itens.map(function (i) { return { p: i.p, cor: i.cor, tam: i.tam, qt: i.qt, nome: i.nome || '' }; }) }); });
+    },
+    verVenda: function (id) { return q(function (c) { return c.rpc('ver_venda', { p_id: id }); }); },
+    avisarPagamento: function (id) { return q(function (c) { return c.rpc('avisar_pagamento', { p_id: id }); }); },
+    statusVenda: function (id, st) { return q(function (c) { return c.rpc('status_venda', { p_id: id, p_status: st }); }); },
     zerarDemo: function () {}
   };
 

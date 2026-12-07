@@ -24,6 +24,7 @@
     if ($('#end')) $('#end').innerHTML = esc(T.endereco.linha1) + '<br>' + esc(T.endereco.linha2) + '<small>Endereço a confirmar com a academia</small>';
     if ($('#mapa')) $('#mapa').src = T.endereco.embed;
     if (cfg.whatsapp && $('#rede-wa')) { var w = $('#rede-wa'); w.hidden = false; w.href = U.wa(cfg.whatsapp); w.textContent = 'WhatsApp ' + (cfg.whatsappVisivel || ''); }
+    if (cfg.whatsapp && $('#social-wa')) $('#social-wa').href = U.wa(cfg.whatsapp, 'Olá! Quero saber como apoiar o projeto social da Hapkido Botto.');
   });
 
   /* ---------- horários ---------- */
@@ -104,7 +105,7 @@
     var foto = a.foto ? '<img src="' + esc(a.foto) + '" alt="' + esc(a.nome) + '" loading="lazy">' : '<span class="ini">' + U.iniciais(a.nome) + '</span>';
     return '<button class="honra' + (grande ? ' mestre-card' : '') + '" data-id="' + esc(a.id) + '">' +
       '<div class="honra-foto">' + foto + '</div><div><span class="dan">' + U.grau(a) + ' · ' + esc(a.modalidade) + '</span>' +
-      '<h3>' + esc(a.nome) + '</h3><p>' + esc(a.titulo || ('Faixa preta desde ' + U.mesAno(a.desde))) + '</p>' +
+      '<h3>' + esc(a.nome) + '</h3><p>' + esc(a.titulo || (a.desde ? 'Faixa preta desde ' + U.mesAno(a.desde) : 'Faixa preta Hapkido Botto')) + '</p>' +
       (grande && a.bio ? '<p style="margin-top:.6rem">' + esc(a.bio) + '</p>' : '') + '</div></button>';
   }
   function pretas() {
@@ -132,7 +133,7 @@
       return '<section class="mural-faixa"><header>' + U.faixaSVG(f.id, 0, 90) + '<h3>Faixa ' + f.nome.toLowerCase() + '</h3><span class="mono">' + dela.length + '</span></header><div class="mural-grade">' +
         dela.map(function (a) {
           return '<button class="graduado" data-id="' + esc(a.id) + '"><span class="avatar" style="width:52px;height:52px">' + (a.foto ? '<img src="' + esc(a.foto) + '" alt="">' : U.iniciais(a.nome)) + '</span>' +
-            '<span><b>' + esc(a.nome) + '</b><small>' + esc(a.modalidade) + ' · desde ' + U.mesAno(a.desde) + (U.grau(a) ? ' · ' + U.grau(a) : '') + '</small></span></button>';
+            '<span><b>' + esc(a.nome) + '</b><small>' + esc(a.modalidade) + (a.desde ? ' · desde ' + U.mesAno(a.desde) : '') + (U.grau(a) ? ' · ' + U.grau(a) : '') + '</small></span></button>';
         }).join('') + '</div></section>';
     }).join('');
     lista.innerHTML = html || '<p class="carregando">Ninguém encontrado com esse nome.</p>';
@@ -150,7 +151,7 @@
       (a.foto ? '<img src="' + esc(a.foto) + '" alt="">' : '<span class="ini" style="color:' + (a.faixa === 'preta' ? 'var(--ouro-claro)' : 'var(--tinta-3)') + '">' + U.iniciais(a.nome) + '</span>') + '</div>' +
       '<div class="ficha-txt">' + U.faixaSVG(a.faixa, a.faixa === 'preta' ? a.grau : a.grau, 120) + '<h3>' + esc(a.nome) + '</h3>' +
       '<p class="mono" style="color:var(--cinabre)">Faixa ' + fx.nome.toLowerCase() + (U.grau(a) ? ' · ' + U.grau(a) : '') + '</p>' +
-      '<p>' + esc(a.modalidade) + ' · nesta faixa desde ' + U.mesAno(a.desde) + '</p>' + (a.titulo ? '<p><b>' + esc(a.titulo) + '</b></p>' : '') + (a.bio ? '<p>' + esc(a.bio) + '</p>' : '') + '</div></div>';
+      '<p>' + esc(a.modalidade) + (a.desde ? ' · nesta faixa desde ' + U.mesAno(a.desde) : '') + '</p>' + (a.titulo ? '<p><b>' + esc(a.titulo) + '</b></p>' : '') + (a.bio ? '<p>' + esc(a.bio) + '</p>' : '') + '</div></div>';
     f.hidden = false;
     f.querySelector('.ficha-fechar').focus();
   }

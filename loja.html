@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja · Hapkido Botto</title>
+<meta name="description" content="A loja da Hapkido Botto: dobok, camisetas personalizadas, caneca e acessórios da academia. Aluno compra antes e paga menos. Pix na hora e retirada no treino.">
+<meta property="og:title" content="Loja · Hapkido Botto">
+<meta property="og:image" content="fotos/og.jpg">
+<meta name="theme-color" content="#F4EFE4">
+<link rel="icon" href="fotos/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=20261207181954">
+<link rel="stylesheet" href="assets/site.css?v=20261207181954">
+<link rel="stylesheet" href="assets/loja.css?v=20261207181954">
+</head>
+<body class="papel-textura">
+
+<header class="topo loja-topo">
+  <a class="marca" href="index.html" aria-label="Hapkido Botto, voltar ao site">
+    <img src="fotos/logo.png" alt="" width="46" height="46">
+    <span><b>Loja Botto</b><small>합기도 · uniforme e acessórios</small></span>
+  </a>
+  <nav class="loja-nav" aria-label="Loja">
+    <a class="so-desk" href="index.html">Site</a>
+    <a class="so-desk" id="link-area" href="entrar.html?volta=app.html">Entrar</a>
+    <button class="btn btn-tinta btn-peq btn-sacola" id="abrir-sacola" aria-label="Abrir sacola">Sacola <b id="n-sacola">0</b></button>
+  </nav>
+</header>
+<div class="faixa-demo" id="aviso-demo" hidden>Loja em demonstração · peças, preços, estoque e chave Pix são de exemplo</div>
+
+<main>
+<section class="loja-abre largura">
+  <div>
+    <p class="mono kicker">Loja da academia</p>
+    <h1>Vista o <em>dojang</em>.</h1>
+    <p class="lead">Dobok, camiseta com o seu nome, caneca e acessórios da Hapkido Botto. Aluno logado paga menos e compra os drops antes.</p>
+  </div>
+  <ol class="loja-passos">
+    <li><b>Escolhe a peça</b><span>Cor, tamanho e, se quiser, o seu nome nas costas.</span></li>
+    <li><b>Paga no Pix</b><span>QR Code e copia-e-cola na hora. Sem taxa.</span></li>
+    <li><b>Pega no treino</b><span>Retira na academia ou com o professor da sua turma.</span></li>
+  </ol>
+</section>
+
+<section class="drop" id="drop" hidden></section>
+
+<section class="catalogo largura" aria-label="Catálogo">
+  <div class="cat-cab">
+    <h2>Tudo da academia.</h2>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoria"></div>
+  </div>
+  <div class="grade-loja" id="grade"><p class="carregando">Carregando peças…</p></div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="largura loja-rodape">
+    <span>Loja Hapkido Botto · Federação, Salvador</span>
+    <span><a href="#" id="link-pedido">Acompanhar meu pedido</a> · <a href="index.html">Voltar ao site</a></span>
+  </div>
+</footer>
+
+<div class="veu" id="veu"></div>
+<aside class="gaveta" id="g-peca" aria-label="Detalhes da peça" aria-hidden="true">
+  <div class="g-cab"><h2>Peça</h2><button data-fechar aria-label="Fechar">×</button></div>
+  <div class="g-corpo" id="peca-corpo"></div>
+  <div class="g-pe" id="peca-pe"></div>
+</aside>
+<aside class="gaveta" id="g-sacola" aria-label="Sacola" aria-hidden="true">
+  <div class="g-cab"><h2 id="sac-tit">Sacola</h2><button data-fechar aria-label="Fechar">×</button></div>
+  <div class="g-corpo" id="sac-corpo"></div>
+  <div class="g-pe" id="sac-pe"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/config.js?v=20261207181954"></script>
+<script src="assets/demo.js?v=20261207181954"></script>
+<script src="assets/dados.js?v=20261207181954"></script>
+<script src="assets/loja-arte.js?v=20261207181954"></script>
+<script src="assets/loja.js?v=20261207181954"></script>
+</body>
+</html>

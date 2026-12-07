@@ -28,21 +28,22 @@ window.App = (function () {
     equipe: '<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     foto: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-6-6-9 8"/>',
+    sacola: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     qr: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14h1"/>'
   };
   function icone(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || '') + '</svg>'; }
 
   var NAV = {
-    aluno: [['inicio', 'Início', 'casa'], ['jornada', 'Minha jornada', 'faixa'], ['presenca', 'Presença', 'cal'], ['historico', 'Faixas e certificados', 'medalha'], ['agenda', 'Avisos e eventos', 'sino']],
+    aluno: [['inicio', 'Início', 'casa'], ['jornada', 'Minha jornada', 'faixa'], ['presenca', 'Presença', 'cal'], ['historico', 'Faixas e certificados', 'medalha'], ['agenda', 'Avisos e eventos', 'sino'], ['compras', 'Loja', 'sacola']],
     professor: [['chamada', 'Chamada', 'check'], ['turma', 'Meus alunos', 'pessoas'], ['avisos', 'Avisos', 'sino'], ['agenda', 'Eventos', 'cal']],
     mestre: [['visao', 'Visão geral', 'grafico'], ['chamada', 'Chamada', 'check'], ['alunos', 'Alunos', 'pessoas'], ['exame', 'Dia de exame', 'medalha'],
       ['tecnicas', 'Técnicas por faixa', 'lista'], ['pedidos', 'Aulas experimentais', 'porta'], ['avisos', 'Avisos e eventos', 'sino'],
-      ['#Gestão'], ['equipe', 'Equipe e acessos', 'equipe'], ['turmas', 'Turmas e horários', 'relogio'], ['site', 'Site e galeria', 'foto']]
+      ['#Gestão'], ['equipe', 'Equipe e acessos', 'equipe'], ['turmas', 'Turmas e horários', 'relogio'], ['loja', 'Loja', 'sacola'], ['site', 'Site e galeria', 'foto']]
   };
   NAV.responsavel = NAV.aluno;
 
   /* ---------- carregamento ---------- */
-  var TABS = ['alunos', 'turmas', 'presencas', 'tecnicas', 'avaliacoes', 'graduacoes', 'avisos', 'eventos', 'perfis'];
+  var TABS = ['alunos', 'turmas', 'presencas', 'tecnicas', 'avaliacoes', 'graduacoes', 'avisos', 'eventos', 'perfis', 'produtos', 'vendas'];
   var TABS_EQUIPE = ['pedidos', 'galeria', 'depoimentos'];
   function carregar(lista) {
     lista = lista || TABS.concat(equipe() ? TABS_EQUIPE : []);
@@ -112,9 +113,10 @@ window.App = (function () {
   function montarNav() {
     var itens = NAV[S.eu.papel] || [], r = rotaAtual() || itens[0][0];
     var novos = (S.d.pedidos || []).filter(function (p) { return p.status === 'novo'; }).length;
+    var pix = mestre() ? (S.d.vendas || []).filter(function (v) { return v.status === 'novo'; }).length : 0;
     $('#app-nav').innerHTML = itens.map(function (it) {
       if (it[0][0] === '#') return '<span class="nav-grupo">' + esc(it[0].slice(1)) + '</span>';
-      var badge = it[0] === 'pedidos' && novos ? '<span class="badge">' + novos + '</span>' : '';
+      var badge = it[0] === 'pedidos' && novos ? '<span class="badge">' + novos + '</span>' : it[0] === 'loja' && pix ? '<span class="badge">' + pix + '</span>' : '';
       return '<a href="#/' + it[0] + '"' + (it[0] === r ? ' aria-current="page"' : '') + '>' + icone(it[2]) + '<span>' + it[1] + '</span>' + badge + '</a>';
     }).join('');
   }
